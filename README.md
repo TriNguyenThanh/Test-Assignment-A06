@@ -29,7 +29,7 @@ The script preserves the first occurrence of each order ID, filters invalid orde
 
 The supplied input produces 20 valid orders and total revenue of 9,849,600 VND. Customer C07 has the highest revenue at 2,529,600 VND.
 
-Missing IDs and malformed amount values stop processing with an error because the assignment does not define exclusion codes for those cases. No automated test suite is included.
+Missing IDs and malformed amount values stop processing with an error because the assignment does not define exclusion codes for those cases. Automated tests use pytest.
 
 ## Exercise 2
 
@@ -45,4 +45,24 @@ The script applies the automatic discount and free shipping rules, returns `INVA
 
 Results are printed as one JSON array and saved to `outputs/bai2_output.json`, replacing the previous result on each successful run. The supplied sample result is also recorded in `outputs/bai2_sample_output.json`.
 
-Missing or non-string IDs, non-object entries, and repeated IDs return `INVALID_INPUT`. Missing IDs are represented as null. No automated test suite is included.
+Missing or non-string IDs, non-object entries, and repeated IDs return `INVALID_INPUT`. Missing IDs are represented as null. Automated tests use pytest.
+
+## Tests
+
+Install the dependencies and run the Bài 1 and Bài 2 tests:
+
+```bash
+uv pip install -r requirements.txt
+uv run python -m pytest -v
+```
+
+Run each exercise separately:
+
+```bash
+uv run python -m pytest tests/test_bai1.py -v
+uv run python -m pytest tests/test_bai2.py -v
+```
+
+Bài 1 tests cover exclusion priority, CSV row numbers, currency conversion, customer totals, report contents, and generated files. Bài 2 tests cover payment boundaries, input validation, JSON input, saved output, and all 54 cases in `docs/test.json` with independently calculated expected values.
+
+Tests use pytest fixtures and parameterization. Generated files go into temporary directories, leaving `outputs/` unchanged.

@@ -1,1 +1,2 @@
-# This project uses only the Python standard library.
+# The application uses the standard library; pytest is used for tests.
+pytest==9.2.0
