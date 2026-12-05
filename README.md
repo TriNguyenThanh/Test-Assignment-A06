@@ -30,3 +30,19 @@ The script preserves the first occurrence of each order ID, filters invalid orde
 The supplied input produces 20 valid orders and total revenue of 9,849,600 VND. Customer C07 has the highest revenue at 2,529,600 VND.
 
 Missing IDs and malformed amount values stop processing with an error because the assignment does not define exclusion codes for those cases. No automated test suite is included.
+
+## Exercise 2
+
+Calculate payments from a JSON array in a file, from standard input, or using the supplied sample:
+
+```bash
+uv run python src/bai2.py docs/sample_v1.json
+uv run python src/bai2.py --sample
+uv run python src/bai2.py < docs/sample_v1.json
+```
+
+The script applies the automatic discount and free shipping rules, returns `INVALID_INPUT` for invalid entries, and continues processing the other entries. Monetary inputs must be integers from 0 to 1,000,000,000; booleans, strings, nulls, and decimals are rejected. Voucher discounts are always zero.
+
+Results are printed as one JSON array and saved to `outputs/bai2_output.json`, replacing the previous result on each successful run. The supplied sample result is also recorded in `outputs/bai2_sample_output.json`.
+
+Missing or non-string IDs, non-object entries, and repeated IDs return `INVALID_INPUT`. Missing IDs are represented as null. No automated test suite is included.
