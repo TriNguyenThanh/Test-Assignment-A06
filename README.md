@@ -47,9 +47,23 @@ Results are printed as one JSON array and saved to `outputs/bai2_output.json`, r
 
 Missing or non-string IDs, non-object entries, and repeated IDs return `INVALID_INPUT`. Missing IDs are represented as null. Automated tests use pytest.
 
+## Exercise 3
+
+Run v2 with a JSON file, the supplied sample, or standard input:
+
+```bash
+uv run python src/bai3.py docs/sample_v2.json
+uv run python src/bai3.py --sample
+uv run python src/bai3.py < docs/sample_v2.json
+```
+
+Each order additionally requires `eligible`, an integer from zero to `subtotal`. Discounts use `eligible`; free shipping and the payment total use the full `subtotal`. Results are printed as JSON and saved to `outputs/bai3_output.json`, replacing the previous result on each successful run.
+
+Bài 3 tests cover discount and shipping boundaries, invalid or missing `eligible`, JSON input, batch processing, saved output, and compatibility with all 54 Bài 2 input cases when `eligible = subtotal`.
+
 ## Tests
 
-Install the dependencies and run the Bài 1 and Bài 2 tests:
+Install the dependencies and run all tests:
 
 ```bash
 uv pip install -r requirements.txt
@@ -61,6 +75,7 @@ Run each exercise separately:
 ```bash
 uv run python -m pytest tests/test_bai1.py -v
 uv run python -m pytest tests/test_bai2.py -v
+uv run python -m pytest tests/test_bai3.py -v
 ```
 
 Bài 1 tests cover exclusion priority, CSV row numbers, currency conversion, customer totals, report contents, and generated files. Bài 2 tests cover payment boundaries, input validation, JSON input, saved output, and all 54 cases in `docs/test.json` with independently calculated expected values.
