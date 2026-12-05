@@ -1,0 +1,28 @@
+BÁO CÁO
+
+1. Kết quả
+Số dòng dữ liệu: 50
+Số đơn hợp lệ: 20
+Số dòng bị loại: 30
+Doanh thu hợp lệ: 9,849,600 VND
+Khách có doanh thu cao nhất: C07
+Doanh thu cao nhất theo khách: 2,529,600 VND
+Chi tiết các dòng bị loại nằm trong excluded.csv.
+
+2. Sai sót trong báo cáo nháp
+Cộng trực tiếp cột amount chưa xử lý đơn trùng, trạng thái không hoàn tất,
+số tiền thiếu hoặc âm và tiền tệ không hỗ trợ. USD phải được đổi sang VND
+theo tỷ giá 1 USD = 24.600 VND. Số dòng dữ liệu khác với số đơn hợp lệ.
+
+3. Lợi nhuận và ngân sách ưu đãi
+Chưa thể xác định khách có lợi nhuận cao nhất từ doanh thu. Cần thêm giá vốn,
+chi phí giao hàng, chi phí phục vụ, chi phí ưu đãi và số tiền hoàn trả.
+Chưa đủ căn cứ để cấp toàn bộ ngân sách ưu đãi cho khách có doanh thu cao nhất.
+Cần thêm mục tiêu, giới hạn ngân sách và hiệu quả tăng thêm của ưu đãi theo khách.
+
+4. Cách đối chiếu
+Số dòng dữ liệu phải bằng số dòng clean.csv cộng số dòng excluded.csv.
+Số đơn hợp lệ phải bằng số dòng dữ liệu trong clean.csv.
+Tổng revenue_vnd trong clean.csv phải bằng tổng doanh thu theo khách và
+revenue_vnd trong summary.json. Kiểm tra riêng đơn trùng, đơn có số tiền 0
+và đơn USD được nhân với 24.600.
