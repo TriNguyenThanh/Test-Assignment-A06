@@ -10,7 +10,7 @@ from src import bai2, bai3
 
 
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
-with (PROJECT_FOLDER / "docs" / "test.json").open(encoding="utf-8") as json_file:
+with (PROJECT_FOLDER / "docs" / "test_sample_v1.json").open(encoding="utf-8") as json_file:
     V1_ORDERS = json.load(json_file)
 
 

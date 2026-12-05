@@ -46,14 +46,10 @@ def clean_orders(input_file):
             reason = ""
             amount = 0
 
-            if not order_id:
-                raise ValueError(
-                    "Dòng " + str(row_number) + ": thiếu order_id. "
-                    "Đề chưa quy định lý do loại cho trường hợp này."
-                )
-
             # Bản sao luôn bị loại trước khi kiểm tra các điều kiện khác.
-            if order_id in seen_order_ids:
+            if not order_id:
+                reason = "MISSING_ORDER_ID"
+            elif order_id in seen_order_ids:
                 reason = "DUPLICATE"
             else:
                 # Ghi nhận ID ngay cả khi dòng đầu tiên không hợp lệ.
@@ -66,27 +62,27 @@ def clean_orders(input_file):
                 else:
                     amount_text = order["amount"].strip()
                     if not amount_is_integer(amount_text):
-                        raise ValueError(
-                            "Dòng " + str(row_number) + ": amount phải là số nguyên. "
-                        )
+                        reason = "INVALID_AMOUNT"
+                    else:
+                        try:
+                            amount = int(amount_text)
+                        except ValueError:
+                            reason = "INVALID_AMOUNT"
 
-                    amount = int(amount_text)
-                    if amount < 0:
+                    if reason == "" and amount < 0:
                         reason = "NEGATIVE_AMOUNT"
-                    elif order["currency"] not in ["VND", "USD"]:
+                    elif reason == "" and order["currency"] not in ["VND", "USD"]:
                         reason = "CURRENCY"
+
+            customer_id = order["customer_id"]
+            if reason == "" and not customer_id:
+                reason = "MISSING_CUSTOMER_ID"
 
             if reason != "":
                 excluded_rows.append(
                     {"row": row_number, "order_id": order_id, "reason": reason}
                 )
                 continue
-
-            customer_id = order["customer_id"]
-            if not customer_id:
-                raise ValueError(
-                    "Dòng " + str(row_number) + ": thiếu customer_id. "
-                )
 
             if order["currency"] == "USD":
                 revenue_vnd = amount * VND_PER_USD

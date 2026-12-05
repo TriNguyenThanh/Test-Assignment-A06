@@ -9,7 +9,7 @@ from src import bai2
 
 
 PROJECT_FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEST_FILE = os.path.join(PROJECT_FOLDER, "docs", "test.json")
+TEST_FILE = os.path.join(PROJECT_FOLDER, "docs", "test_sample_v1.json")
 
 # Mỗi bộ gồm: giảm tự động, phí giao hàng còn lại, tổng thanh toán.
 # Các kết quả được tính trước, không gọi công thức của chương trình.

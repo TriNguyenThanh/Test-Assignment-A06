@@ -1,83 +1,78 @@
-# A06 Assignment
+# A06 — Bài thực hành
 
-Python solutions for the three A06 exercises. Assignment instructions and sample inputs are in `docs/`.
+Ba chương trình dòng lệnh cho các bài đối soát đơn hàng và tính thanh toán. Mã nguồn dùng thư viện chuẩn Python; `pytest` được dùng để chạy kiểm thử.
 
-## Setup
+## Nội dung
 
-Python 3.10 or newer and `uv` are required. The project uses only the Python standard library.
+| Bài | Chức năng |
+| --- | --- |
+| 1 | Làm sạch dữ liệu đơn hàng, quy đổi USD sang VND và tạo báo cáo doanh thu. |
+| 2 | Tính giảm giá và phí giao hàng theo tổng tiền sản phẩm. |
+| 3 | Tính giảm giá theo `eligible`; phí giao hàng và tổng tiền vẫn dựa trên `subtotal`. |
+
+## Cài đặt
+
+Cần Python 3.10 trở lên và [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv venv
 uv pip install -r requirements.txt
 ```
 
-## Exercise 1
+## Chạy chương trình
 
-Run with the supplied input or choose another CSV and output directory:
+Mở menu tương tác; nhấn Enter ở lời nhắc đường dẫn để dùng dữ liệu mẫu:
 
 ```bash
-uv run python src/bai1.py
-uv run python src/bai1.py docs/orders.csv --output-dir outputs
+uv run python src/main.py
 ```
 
-The script preserves the first occurrence of each order ID, filters invalid orders, converts USD to VND, and writes these files under `outputs/`:
-
-- `clean.csv`: valid orders and revenue in VND.
-- `excluded.csv`: excluded CSV row numbers, order IDs, and reasons.
-- `summary.json`: valid order count, total revenue, and revenue per customer.
-- `report_analysis.txt`: Vietnamese report analysis, limitations, and reconciliation approach.
-
-The supplied input produces 20 valid orders and total revenue of 9,849,600 VND. Customer C07 has the highest revenue at 2,529,600 VND.
-
-Missing IDs and malformed amount values stop processing with an error because the assignment does not define exclusion codes for those cases. Automated tests use pytest.
-
-## Exercise 2
-
-Calculate payments from a JSON array in a file, from standard input, or using the supplied sample:
+Hoặc chạy từng bài trực tiếp:
 
 ```bash
-uv run python src/bai2.py docs/sample_v1.json
-uv run python src/bai2.py --sample
-uv run python src/bai2.py < docs/sample_v1.json
+uv run python src/bai1.py [orders.csv] [--output-dir outputs]
+uv run python src/bai2.py [file.json | --sample | -]
+uv run python src/bai3.py [file.json | --sample | -]
 ```
 
-The script applies the automatic discount and free shipping rules, returns `INVALID_INPUT` for invalid entries, and continues processing the other entries. Monetary inputs must be integers from 0 to 1,000,000,000; booleans, strings, nulls, and decimals are rejected. Voucher discounts are always zero.
-
-Results are printed as one JSON array and saved to `outputs/bai2_output.json`, replacing the previous result on each successful run. The supplied sample result is also recorded in `outputs/bai2_sample_output.json`.
-
-Missing or non-string IDs, non-object entries, and repeated IDs return `INVALID_INPUT`. Missing IDs are represented as null. Automated tests use pytest.
-
-## Exercise 3
-
-Run v2 with a JSON file, the supplied sample, or standard input:
+Bài 1 mặc định đọc `docs/orders.csv`. Bài 2 và Bài 3 đọc JSON từ stdin nếu không truyền đối số hoặc truyền `-`; dùng `--sample` để đọc file mẫu tương ứng. Ví dụ:
 
 ```bash
-uv run python src/bai3.py docs/sample_v2.json
-uv run python src/bai3.py --sample
-uv run python src/bai3.py < docs/sample_v2.json
+uv run python src/bai2.py docs/test_sample_v1.json
+uv run python src/bai3.py docs/test_sample_v2.json
 ```
 
-Each order additionally requires `eligible`, an integer from zero to `subtotal`. Discounts use `eligible`; free shipping and the payment total use the full `subtotal`. Results are printed as JSON and saved to `outputs/bai3_output.json`, replacing the previous result on each successful run.
+## Kết quả và dữ liệu
 
-Bài 3 tests cover discount and shipping boundaries, invalid or missing `eligible`, JSON input, batch processing, saved output, and compatibility with all 54 Bài 2 input cases when `eligible = subtotal`.
+- Bài 1 ghi `clean.csv`, `excluded.csv`, `summary.json` và `report_analysis.txt` vào `outputs/` (hoặc thư mục chỉ định bằng `--output-dir`).
+- Bài 2 và Bài 3 in mảng JSON ra stdout, đồng thời ghi lần lượt vào `outputs/bai2_output.json` và `outputs/bai3_output.json`. Mỗi lần chạy sẽ thay tệp kết quả trước đó.
+- Đầu vào không hợp lệ của Bài 2 và Bài 3 trả về `INVALID_INPUT`; các đơn còn lại vẫn được xử lý. ID cần là chuỗi và duy nhất. Bài 3 yêu cầu `eligible` là số nguyên từ 0 đến `subtotal`.
+- Bài 1 ghi dòng lỗi vào `excluded.csv` rồi tiếp tục xử lý các dòng còn lại. Ngoài các lý do loại trong đề, chương trình dùng thêm `MISSING_ORDER_ID` (thiếu mã đơn), `MISSING_CUSTOMER_ID` (thiếu mã khách hàng) và `INVALID_AMOUNT` (số tiền không đúng định dạng số nguyên).
+- Lỗi ở cấp tệp như thiếu tiêu đề, thiếu cột bắt buộc hoặc không thể đọc/ghi tệp vẫn được báo lỗi.
 
-## Tests
+Dữ liệu mẫu và mô tả đề bài nằm trong [`docs/`](docs/), gồm [`DE_BAI.md`](docs/DE_BAI.md), `orders.csv`, `sample_v1.json` và `sample_v2.json`.
 
-Install the dependencies and run all tests:
+## Kiểm thử
 
 ```bash
-uv pip install -r requirements.txt
 uv run python -m pytest -v
 ```
 
-Run each exercise separately:
+Chạy riêng một nhóm kiểm thử:
 
 ```bash
 uv run python -m pytest tests/test_bai1.py -v
 uv run python -m pytest tests/test_bai2.py -v
 uv run python -m pytest tests/test_bai3.py -v
+uv run python -m pytest tests/test_integration_bai3.py -v
 ```
 
-Bài 1 tests cover exclusion priority, CSV row numbers, currency conversion, customer totals, report contents, and generated files. Bài 2 tests cover payment boundaries, input validation, JSON input, saved output, and all 54 cases in `docs/test.json` with independently calculated expected values.
+## Cách sử dụng AI trong dự án
 
-Tests use pytest fixtures and parameterization. Generated files go into temporary directories, leaving `outputs/` unchanged.
+AI được sử dụng để hỗ trợ các công việc sau:
+
+- Phân tích đề bài và bộ dữ liệu đầu vào.
+- Viết các hàm chức năng cho từng bài.
+- Viết kiểm thử đơn vị (unit test).
+- Xây dựng bộ kiểm thử tích hợp (integration test) dựa trên đề bài và bộ dữ liệu.
+- Rà soát, đối chiếu kết quả chạy chương trình với kết quả mong đợi trong các tệp kiểm thử.

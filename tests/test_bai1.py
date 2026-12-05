@@ -122,11 +122,50 @@ def test_missing_column_raises_error(tmp_path):
         bai1.clean_orders(input_file)
 
 
-@pytest.mark.parametrize("amount", ["abc", "1.5", "100.0"])
-def test_invalid_amount_format_raises_error(write_orders, amount):
-    input_file = write_orders([["A", "C1", "COMPLETED", amount, "VND"]])
-    with pytest.raises(ValueError, match="amount phải là số nguyên"):
-        bai1.clean_orders(input_file)
+@pytest.mark.parametrize("amount", ["abc", "1.5", "100.0", "²", "+"])
+def test_invalid_amount_does_not_stop_processing(write_orders, amount):
+    input_file = write_orders([
+        ["A", "C1", "COMPLETED", amount, "VND"],
+        ["B", "C2", "COMPLETED", 100, "VND"],
+    ])
+    clean, excluded, summary = bai1.clean_orders(input_file)
+    assert clean == [{"order_id": "B", "customer_id": "C2", "revenue_vnd": 100}]
+    assert excluded == [{"row": 2, "order_id": "A", "reason": "INVALID_AMOUNT"}]
+    assert summary == {
+        "valid_orders": 1, "revenue_vnd": 100, "revenue_by_customer": {"C2": 100},
+    }
+
+
+def test_main_writes_results_after_invalid_rows(write_orders, tmp_path, capsys):
+    input_file = write_orders([
+        ["", "C1", "COMPLETED", 100, "VND"],
+        ["A", "", "COMPLETED", 100, "VND"],
+        ["B", "C1", "COMPLETED", "abc", "VND"],
+        ["B", "C1", "COMPLETED", 100, "VND"],
+        ["C", "", "PENDING", "abc", "VND"],
+        ["D", "C2", "COMPLETED", 2, "USD"],
+    ])
+    output_folder = tmp_path / "results"
+    assert bai1.main([str(input_file), "--output-dir", str(output_folder)]) == 0
+    with (output_folder / "excluded.csv").open(encoding="utf-8", newline="") as csv_file:
+        assert list(csv.DictReader(csv_file)) == [
+            {"row": "2", "order_id": "", "reason": "MISSING_ORDER_ID"},
+            {"row": "3", "order_id": "A", "reason": "MISSING_CUSTOMER_ID"},
+            {"row": "4", "order_id": "B", "reason": "INVALID_AMOUNT"},
+            {"row": "5", "order_id": "B", "reason": "DUPLICATE"},
+            {"row": "6", "order_id": "C", "reason": "STATUS"},
+        ]
+    with (output_folder / "clean.csv").open(encoding="utf-8", newline="") as csv_file:
+        assert list(csv.DictReader(csv_file)) == [
+            {"order_id": "D", "customer_id": "C2", "revenue_vnd": "49200"},
+        ]
+    assert json.loads((output_folder / "summary.json").read_text(encoding="utf-8")) == {
+        "valid_orders": 1, "revenue_vnd": 49200, "revenue_by_customer": {"C2": 49200},
+    }
+    report = (output_folder / "report_analysis.txt").read_text(encoding="utf-8")
+    assert "Số dòng dữ liệu: 6" in report
+    assert "Số dòng bị loại: 5" in report
+    assert capsys.readouterr().err == ""
 
 
 def test_supplied_orders_and_reconciliation():
